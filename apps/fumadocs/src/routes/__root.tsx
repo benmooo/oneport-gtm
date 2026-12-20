@@ -21,7 +21,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Fumadocs on TanStack Start",
+        title: "Oneport GTM Docs",
       },
     ],
     links: [{ rel: "stylesheet", href: appCss }],

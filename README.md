@@ -81,17 +81,34 @@ Bun's automatic env loading is disabled in `bunfig.toml`. The framework integrat
 
 Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
 
+## Documentation
+
+工程文档位于 `apps/fumadocs`，源文件在 `apps/fumadocs/content/docs`：
+
+- [Oneport GTM 工程文档](apps/fumadocs/content/docs/index.mdx)
+- [为什么选择这套技术栈](apps/fumadocs/content/docs/why-this-stack.mdx)
+- [技术栈详解](apps/fumadocs/content/docs/tech-stack.mdx)
+
+本地查看文档站：
+
+```bash
+pnpm --filter fumadocs dev
+# http://localhost:4000/docs
+```
+
 ## Project Structure
 
 ```
 oneport-gtm/
 ├── apps/
-│   ├── web/         # Frontend application (React + TanStack Router)
-│   └── server/      # Backend API (Hono, ORPC)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   └── db/          # Database schema & queries
+│   ├── web/         # 主站（React + TanStack Router SPA）
+│   ├── server/      # 后端 API（Hono + oRPC + evlog）
+│   └── fumadocs/    # 工程文档站（Fumadocs，静态预渲染）
+└── packages/
+    ├── ui/          # 共享 shadcn/ui 组件与样式
+    ├── api/         # oRPC API 契约与业务逻辑
+    ├── db/          # Drizzle schema、数据库连接与迁移
+    └── config/      # 共享 TypeScript 配置
 ```
 
 ## Available Scripts
