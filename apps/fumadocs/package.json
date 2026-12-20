@@ -1,16 +1,16 @@
 {
   "name": "fumadocs",
   "private": true,
-  "type": "module",
   "sideEffects": false,
+  "type": "module",
   "scripts": {
-    "dev": "vite dev --port=4000",
     "build": "vite build",
-    "start": "serve .output/public --config ../../serve.json",
+    "check-types": "tsc --noEmit",
+    "dev": "vite dev --port=4000",
+    "format": "pnpm -w exec ultracite fix apps/fumadocs",
+    "lint": "pnpm -w exec ultracite check apps/fumadocs",
     "preview": "vite preview",
-    "types:check": "tsc --noEmit",
-    "lint": "biome check",
-    "format": "biome format --write"
+    "start": "serve .output/public --config serve.json"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",
@@ -25,7 +25,6 @@
     "takumi-js": "^2.22.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
     "@tailwindcss/vite": "^4.3.5",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.11",

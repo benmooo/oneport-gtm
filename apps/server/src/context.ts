@@ -3,14 +3,14 @@ import type { Context as HonoContext } from "hono";
 
 import { db } from "./services";
 
-export type CreateContextOptions = {
+export interface CreateContextOptions {
   context: HonoContext;
-};
+}
 
-export async function createContext(_options: CreateContextOptions): Promise<ApiContext> {
+export function createContext(_options: CreateContextOptions): ApiContext {
   return {
     db,
   };
 }
 
-export type Context = Awaited<ReturnType<typeof createContext>>;
+export type Context = ReturnType<typeof createContext>;

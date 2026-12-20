@@ -1,25 +1,25 @@
 {
   "name": "oneport-gtm",
   "private": true,
+  "type": "module",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
-  "type": "module",
   "scripts": {
-    "dev": "turbo run dev",
     "build": "turbo run build",
+    "check": "ultracite check",
     "check-types": "turbo run check-types",
-    "dev:web": "turbo run dev -F web --",
-    "dev:server": "turbo run dev -F server --",
-    "db:push": "turbo run db:push -F @oneport-gtm/db --",
-    "db:studio": "turbo run db:studio -F @oneport-gtm/db --",
     "db:generate": "pnpm --filter @oneport-gtm/db db:generate",
     "db:migrate": "turbo run db:migrate -F @oneport-gtm/db --",
+    "db:push": "turbo run db:push -F @oneport-gtm/db --",
+    "db:studio": "turbo run db:studio -F @oneport-gtm/db --",
+    "dev": "turbo run dev",
+    "dev:server": "turbo run dev -F server --",
+    "dev:web": "turbo run dev -F web --",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
-    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
-    "check": "ultracite check",
-    "fix": "ultracite fix"
+    "fix": "ultracite fix",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/"
   },
   "dependencies": {
     "zod": "catalog:"

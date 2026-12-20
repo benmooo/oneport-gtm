@@ -1,4 +1,24 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["ultracite/biome/core", "ultracite/biome/react", "ultracite/biome/tanstack"],
+  "extends": [
+    "ultracite/biome/core",
+    "ultracite/biome/react",
+    "ultracite/biome/tanstack"
+  ],
+  "files": {
+    "includes": [
+      "!**/.agents",
+      "!**/.claude",
+      "!**/.codex",
+      "!**/routeTree.gen.ts",
+      "!**/dist",
+      "!**/.output",
+      "!**/.nitro",
+      "!**/.source",
+      "!**/.turbo",
+      "!**/.evlog",
+      "!**/node_modules",
+      "!skills-lock.json"
+    ]
+  }
 }

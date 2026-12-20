@@ -11,7 +11,7 @@ export const Route = createFileRoute("/docs")({
   component: Layout,
   loader: () => loader(),
   // the page tree is the same for every page, load it once
-  staleTime: Infinity,
+  staleTime: Number.POSITIVE_INFINITY,
 });
 
 const loader = createServerFn({

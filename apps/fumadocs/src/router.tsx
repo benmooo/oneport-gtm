@@ -1,4 +1,7 @@
-import { createRouter as createTanStackRouter, lazyRouteComponent } from "@tanstack/react-router";
+import {
+  createRouter as createTanStackRouter,
+  lazyRouteComponent,
+} from "@tanstack/react-router";
 
 import { routeTree } from "./routeTree.gen";
 
@@ -10,7 +13,7 @@ export function getRouter() {
     // most visits never render it
     defaultNotFoundComponent: lazyRouteComponent(
       () => import("@/components/not-found"),
-      "NotFound",
+      "NotFound"
     ),
   });
 }

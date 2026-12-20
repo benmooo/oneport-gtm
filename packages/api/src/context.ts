@@ -1,5 +1,5 @@
 import type { Database } from "@oneport-gtm/db";
 
-export type Context = {
+export interface Context {
   db: Database;
-};
+}

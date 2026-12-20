@@ -24,7 +24,9 @@ export const Route = createFileRoute("/docs/$")({
     return data;
   },
   head: ({ loaderData }) => ({
-    meta: loaderData ? [{ property: "og:image", content: loaderData.imageUrl }] : [],
+    meta: loaderData
+      ? [{ property: "og:image", content: loaderData.imageUrl }]
+      : [],
   }),
 });
 
@@ -33,9 +35,11 @@ const loader = createServerFn({
 })
   .validator((slugs: string[]) => slugs)
   .middleware([staticFunctionMiddleware])
-  .handler(async ({ data: slugs }) => {
+  .handler(({ data: slugs }) => {
     const page = source.getPage(slugs);
-    if (!page) throw notFound();
+    if (!page) {
+      throw notFound();
+    }
 
     return {
       path: page.path,
@@ -58,7 +62,9 @@ function Content({
   markdownUrl: string;
 }) {
   const page = docsClient.getPage(path);
-  if (!page) throw new Error(`unknown page: ${path}`);
+  if (!page) {
+    throw new Error(`unknown page: ${path}`);
+  }
 
   const { toc } = use(page.load());
   const MDX = page.body;
@@ -67,11 +73,11 @@ function Content({
     <DocsPage toc={toc}>
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
+      <div className="-mt-4 flex flex-row items-center gap-2 border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
-          markdownUrl={markdownUrl}
           githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(path)}`}
+          markdownUrl={markdownUrl}
         />
       </div>
       <DocsBody>

@@ -15,25 +15,32 @@
     "fumadocs": {
       "template": "tanstack-start-spa",
       "devPort": 4000,
-      "search": "orama",
+      "search": "orama"
     },
     "skills": {
       "scope": "project",
-      "agents": ["universal"],
+      "agents": ["universal"]
     },
     "ultracite": {
       "linter": "biome",
       "editors": ["vscode", "cursor"],
       "agents": ["universal"],
-      "hooks": [],
-    },
+      "hooks": []
+    }
   },
   "database": "postgres",
   "orm": "drizzle",
   "backend": "hono",
   "runtime": "node",
   "frontend": ["tanstack-router"],
-  "addons": ["turborepo", "ultracite", "lefthook", "fumadocs", "skills", "evlog"],
+  "addons": [
+    "turborepo",
+    "ultracite",
+    "lefthook",
+    "fumadocs",
+    "skills",
+    "evlog"
+  ],
   "examples": [],
   "auth": "none",
   "payments": "none",
@@ -41,5 +48,5 @@
   "dbSetup": "none",
   "api": "orpc",
   "webDeploy": "none",
-  "serverDeploy": "none",
+  "serverDeploy": "none"
 }
