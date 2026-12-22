@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
@@ -19,5 +20,8 @@ export default defineConfig({
       autoCodeSplitting: true,
     }),
     react(),
+    paraglideVitePlugin({
+      project: "./project.inlang",
+    }),
   ],
 });

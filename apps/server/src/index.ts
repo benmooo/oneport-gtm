@@ -1,3 +1,5 @@
+import "./instrument";
+
 import { serve } from "@hono/node-server";
 import { appRouter } from "@oneport-gtm/api/routers/index";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
@@ -14,6 +16,7 @@ import { cors } from "hono/cors";
 
 import { createContext } from "./context";
 import { ENV } from "./env.server";
+import { captureServerError } from "./observability/sentry";
 
 initLogger({
   env: { service: "oneport-gtm-server" },
@@ -43,6 +46,7 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
   ],
   interceptors: [
     onError((error) => {
+      captureServerError(error, { source: "orpc_openapi" });
       console.error(error);
     }),
   ],
@@ -51,9 +55,16 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
 export const rpcHandler = new RPCHandler(appRouter, {
   interceptors: [
     onError((error) => {
+      captureServerError(error, { source: "orpc_rpc" });
       console.error(error);
     }),
   ],
+});
+
+app.onError((error, c) => {
+  captureServerError(error, { source: "hono" });
+  console.error(error);
+  return c.text("Internal Server Error", 500);
 });
 
 app.use("/*", async (c, next) => {

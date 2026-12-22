@@ -18,6 +18,8 @@
       "!**/.turbo",
       "!**/.evlog",
       "!**/node_modules",
+      "!**/paraglide",
+      "!**/project.inlang/.lix",
       "!skills-lock.json"
     ]
   }

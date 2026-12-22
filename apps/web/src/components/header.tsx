@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
+import { m } from "@/paraglide/messages.js";
+
 import { ModeToggle } from "./mode-toggle";
 
 export default function Header() {
-  const links = [{ to: "/", label: "Home" }] as const;
+  const links = [{ to: "/", label: m.header_home() }] as const;
 
   return (
     <div>

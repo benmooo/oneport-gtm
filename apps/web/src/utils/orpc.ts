@@ -6,14 +6,15 @@ import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { ENV } from "../env";
+import { m } from "../paraglide/messages.js";
 
 export function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
-        toast.error(`Error: ${error.message}`, {
+        toast.error(m.error_request_failed({ message: error.message }), {
           action: {
-            label: "retry",
+            label: m.common_retry(),
             onClick: () => {
               query.invalidate();
             },

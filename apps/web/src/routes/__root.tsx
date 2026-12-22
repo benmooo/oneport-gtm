@@ -8,8 +8,13 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
-import Header from "@/components/header";
+import { AppShell } from "@/components/app-shell";
+import {
+  NotFoundFallback,
+  PageErrorFallback,
+} from "@/components/error-boundary";
 import { ThemeProvider } from "@/components/theme-provider";
+import { m } from "@/paraglide/messages.js";
 import type { orpc } from "@/utils/orpc";
 
 import "../index.css";
@@ -21,14 +26,16 @@ export interface RouterAppContext {
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
+  errorComponent: PageErrorFallback,
+  notFoundComponent: NotFoundFallback,
   head: () => ({
     meta: [
       {
-        title: "oneport-gtm",
+        title: m.app_title(),
       },
       {
         name: "description",
-        content: "oneport-gtm is a web application",
+        content: m.app_description(),
       },
     ],
     links: [
@@ -46,14 +53,13 @@ function RootComponent() {
       <HeadContent />
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="light"
         disableTransitionOnChange
         storageKey="vite-ui-theme"
       >
-        <div className="grid h-svh grid-rows-[auto_1fr]">
-          <Header />
+        <AppShell>
           <Outlet />
-        </div>
+        </AppShell>
         <Toaster richColors />
       </ThemeProvider>
       <TanStackRouterDevtools position="bottom-left" />

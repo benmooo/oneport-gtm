@@ -24,7 +24,9 @@ Oneport GTM 不是通用官网，也不是纯内容站点。它是一个登录�
 | 运行时 | Node.js | 对 Hono、Amazon 相关 SDK、AI SDK、数据库驱动与 Electron 生态兼容性最好 |
 | 主站前端 | React 19 + TanStack Router SPA + Vite | 登录后数据工作台不需要 SSR；类型化路由和 search params 适合复杂筛选 |
 | 数据获取 | TanStack Query + oRPC 客户端 | 服务端状态缓存、失效、重试与端到端类型安全 |
+| 国际化 | Paraglide JS + inlang | Vite 原生编译类型安全消息函数，无运行时 Provider；当前采用偏好策略，不引入 URL 语言前缀 |
 | UI | Tailwind CSS v4 + shadcn/ui（Base UI） | 组件代码归项目所有，视觉可控，共享在 `packages/ui` |
+| 错误边界 | react-error-boundary | 通用错误边界原语，配合应用壳层、路由与内容区形成多层兜底 |
 | 后端框架 | Hono + Node.js | 轻量、Web 标准、中间件模型简单，适合独立 API 服务 |
 | API 层 | oRPC + Zod + OpenAPI | 同时获得端到端类型与 OpenAPI 契约，方便 Electron、worker、AI 与非 TS 调用方 |
 | 数据库 | PostgreSQL | 关系数据、JSONB 原始报文、监控快照与时间序列查询都适合 |
@@ -33,7 +35,7 @@ Oneport GTM 不是通用官网，也不是纯内容站点。它是一个登录�
 | 文档 | Fumadocs（静态 TanStack Start SPA 模板） | 与主站同一技术生态；MDX、本地 Orama 搜索、静态预渲染、AI 友好的 `llms.txt` |
 | Lint / Format | Ultracite + Biome | 面向 AI agent 的统一严格规则；单二进制、快；与 Fumadocs 模板最一致 |
 | Git hooks | Lefthook | 单一 YAML 配置、pre-commit 只处理 staged 文件，实测与 Ultracite 集成简单 |
-| 可观测性 | evlog | Hono 原生中间件，开发期写 `.evlog/logs`，生产期可接任意 drain |
+| 可观测性 | evlog + Sentry SDK（自托管 GlitchTip） | evlog 记录结构化请求日志；Sentry SDK 兼容 GlitchTip，提供前后端错误捕获与性能 tracing |
 | Agent skills | 仅 universal skills | 写入 `.agents/skills`，同时覆盖 OpenCode、Codex、Cursor 等 17 个 agent |
 
 ## 3. 关键决策与替代方案
@@ -61,7 +63,7 @@ Oneport GTM 不是通用官网，也不是纯内容站点。它是一个登录�
 
 **需要正视的代价：**
 
-- 初始 `apps/web` 基线在没有任何业务页面时，主 JS 已经约 566 KB（gzip 186 KB），并触发 Vite 的大 chunk 警告。**后续必须持续做路由拆包和 bundle 预算**，否则 SPA 会变慢。
+- 初始 `apps/web` 基线在没有任何业务页面时，主 JS 已经约 790 KB（gzip 254 KB，含 Paraglide 与 Sentry SDK），并触发 Vite 的大 chunk 警告。**后续必须持续做路由拆包和 bundle 预算**，否则 SPA 会变慢。
 - 如果未来需要公开的 SEO 页面、分享预览页或强服务端渲染，应该新增独立 SSR/静态站点，而不是把整个 GTM 主站改成 TanStack Start。
 - 使用 React Query 时首屏通常是“HTML 壳 → JS → 鉴权/首屏数据”，因此需要骨架屏、并行请求和明确的 loading 状态，避免串行瀑布流。
 
@@ -125,18 +127,36 @@ Oneport GTM 不是通用官网，也不是纯内容站点。它是一个登录�
 - 使用 `tanstack-start-spa` 模板生成独立的 `apps/fumadocs`，构建为静态站点，不引入常驻 SSR 服务；没有选择 Starlight 是为了避免在一个仓库里混用 Astro 与 React/TanStack 两套应用体系。
 - 该模板不包含文档内 AI Chat；如未来需要，可单独升级或增加搜索/问答服务，不影响主站。
 
-### 3.8 为什么可观测性先选 evlog，而不是 Axiom
+### 3.8 为什么国际化选择 Paraglide，而不是 i18next
 
-- evlog 直接提供 Hono 中间件，自动记录结构化请求日志；开发环境写 `.evlog/logs`，生产环境可通过 drain 接到 OTLP、Datadog、Sentry 等后端。
-- BTS 中 **evlog 与 Axiom 互斥**（Axiom 已包含 evlog）；Axiom 方案还需要 Axiom 账号与 Alchemy 部署体系。当前阶段没有目标账号，先保留可替换的日志基础设施，等生产可观测性平台确定后再接 drain。
+- Paraglide 是编译器优先方案：消息在构建时编译为类型安全的 ESM 函数，消息 key 和参数有自动补全，Vite 可以 tree-shaking 未使用消息，不需要 React Provider 或运行时字典。
+- 它原生支持 React + Vite，且 TanStack Router 官方仓库有 Paraglide 集成测试，和当前栈匹配。
+- 当前产品是登录后的内部工作台，不需要本地化 URL；因此采用 `localStorage → cookie → preferredLanguage → baseLocale` 语言策略，不启用 URL 前缀，避免影响 Electron iframe 的 `/desktop/handoff#...` 路径和 targetPath。
+- 代价是新增/修改翻译需要重新构建，且 `setLocale()` 默认触发整页刷新；当前阶段可接受，后续工作台需要配合 URL 筛选状态和未保存草稿处理。
+- 没有选择 i18next / Lingui：i18next 需要运行时字典与 Provider；Lingui 的宏/编译目录工作流对本项目的收益不如 Paraglide 的直接函数调用和 TS 类型安全。
 
-### 3.9 为什么 Agent 只安装 universal skills，不装 MCP
+### 3.9 为什么可观测性采用 evlog + GlitchTip，而不是 Axiom
+
+- evlog 直接提供 Hono 中间件，自动记录结构化请求日志；开发环境写 `.evlog/logs`，生产环境可通过 drain 接到 OTLP、Datadog 等后端。
+- 错误追踪和 tracing 使用 **Sentry 官方 SDK**，但 DSN 指向自托管的 **GlitchTip**，而不是 Sentry SaaS。GlitchTip 兼容 Sentry API，因此应用侧代码保持标准 SDK，未来迁移成本低；参考 onework 项目已验证的 GlitchTip 接入方式。
+- 当前策略是 fail-open：没有配置 DSN 时不初始化 SDK，不影响应用；默认 tracing 采样率为 `0.01`；GlitchTip 不支持 Sessions，所以关闭 `BrowserSession` integration；数据采集默认关闭 Cookie、HTTP body/header、URL query、DB 数据和栈帧局部变量，并对 breadcrumb URL 去除 `#fragment`，避免 handoff Token 泄漏。
+- BTS 中 **evlog 与 Axiom 互斥**（Axiom 已包含 evlog）；Axiom 需要额外账号与 Alchemy 部署体系，而团队已有自托管 GlitchTip，先复用现有平台更合理。生产 Source Map 上传仍需在 CI 中补 `sentry-cli` / `glitchtip-cli` 流水线。
+
+### 3.10 为什么采用 feature-first 目录结构
+
+- 产品后续会同时存在产品监控池、经营洞察、AI 任务、OP 浏览器、定时任务、应用市场、ERP 等多个业务域，按页面类型或技术层拆分（如 `components/`、`hooks/`、`services/` 混放）会让跨模块修改成本快速上升。
+- 采用 `apps/web/src/features/<feature>/` 后，每个业务域的组件、hooks、API 调用、schema 和纯逻辑聚合在一起，删除或重构某个功能时影响面清晰。
+- 路由继续使用 TanStack Router 文件路由作为薄层，只负责 URL、`validateSearch`、`loader` / `beforeLoad` 和渲染 feature 页面；业务实现留在 feature 内。
+- 跨 feature 共享的 `AppShell`、错误边界、i18n、observability 留在 `components/`、`observability/` 等公共目录；UI 原语继续放在 `packages/ui`，避免 feature 之间直接引用内部实现。
+- 仓库提供 `features/_template` 作为占位骨架，新功能复制模板即可。
+
+### 3.11 为什么 Agent 只安装 universal skills，不装 MCP
 
 - `skills` 的 `universal` 目标会把技能写入 `.agents/skills`，覆盖 17 个 agent（包括 OpenCode、Codex、Cursor、Gemini CLI、Copilot 等），不需要为每个 agent 维护重复目录。
 - 当前安装了 10 个与栈匹配的技能：`analyze-logs`、`build-audit-logs`、`hono`、`review-logging-patterns`、`shadcn`、`turborepo`、`ultracite`、`vercel-composition-patterns`、`vercel-react-best-practices`、`web-design-guidelines`。
 - **MCP 被明确移除**：避免在仓库里生成 `.mcp.json`、`opencode.jsonc`、`.codex/config.toml` 等项目级配置。团队后续如果确实需要 MCP，可以按个人环境或单独提案再加回，不影响已有 skills。
 
-### 3.10 明确没有选择的 addon
+### 3.12 明确没有选择的 addon
 
 | 未选择 | 原因 |
 | --- | --- |
@@ -160,3 +180,5 @@ Oneport GTM 不是通用官网，也不是纯内容站点。它是一个登录�
 4. **长任务需要独立 worker**：AI 任务、定时任务、OP 浏览器等不应阻塞 Web 请求，后续应引入队列与 worker（例如 Redis + BullMQ 或等价方案），而不是塞进 Hono 请求生命周期。
 5. **部署与 CI/CD 尚未生成**：当前 `webDeploy` / `serverDeploy` 为 `none`；确定目标云、域名、镜像/静态托管方式后再补 Dockerfile、compose 或平台配置。
 6. **文档站可继续接公开托管**：`apps/fumadocs` 构建产物在 `.output/public`，可部署到任意静态托管；需要 AI Chat 或动态能力时再评估是否升级模板。
+7. **可观测性还需要生产配置**：GlitchTip DSN、Release、Source Map 上传流水线、evlog 生产 drain 与告警规则尚未接入 CI；接入前 SDK fail-open，不会阻塞应用运行。
+8. **国际化需要维护翻译与整页刷新体验**：`zh-CN` / `en` 消息文件需要保持 key 与占位符同步；后续若有未保存的工作台状态，需要处理语言切换时的草稿保存或提示。

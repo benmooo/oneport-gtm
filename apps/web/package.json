@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "tsc -b ../../packages/api && vite build",
-    "check-types": "tsc -b ../../packages/api && vite build && tsc --noEmit",
+    "check:i18n": "inlang check --project ./project.inlang",
+    "check-types": "pnpm i18n:compile && tsc -b ../../packages/api && vite build && tsc --noEmit",
     "dev": "vite dev",
     "env:generate": "varlock codegen",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang",
     "serve": "vite preview",
     "start": "vite"
   },
@@ -17,6 +19,7 @@
     "@orpc/client": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/tanstack-query": "^1.17.3",
+    "@sentry/react": "^11.29.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",
@@ -25,11 +28,14 @@
     "next-themes": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-error-boundary": "^6.1.7",
     "sonner": "catalog:",
     "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@inlang/cli": "^3.9.1",
+    "@inlang/paraglide-js": "^3.5.1",
     "@oneport-gtm/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@tanstack/react-router-devtools": "^1.167.5",
