@@ -12,3 +12,37 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
   margin-right: 0px !important;
 }
+
+.landing-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-fd-foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-fd-foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 56px 56px;
+  mask-image: radial-gradient(
+    ellipse 75% 55% at 50% 0%,
+    black 10%,
+    transparent 80%
+  );
+}
+
+.landing-aurora {
+  background:
+    radial-gradient(
+      ellipse 45% 50% at 20% 0%,
+      color-mix(in oklab, #3b82f6 18%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 45% 50% at 80% 0%,
+      color-mix(in oklab, #06b6d4 14%, transparent),
+      transparent 72%
+    );
+}
