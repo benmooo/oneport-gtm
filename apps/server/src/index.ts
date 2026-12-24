@@ -1,6 +1,5 @@
 import "./instrument";
 
-import { serve } from "@hono/node-server";
 import { appRouter } from "@oneport-gtm/api/routers/index";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
@@ -92,13 +91,19 @@ app.use("/*", async (c, next) => {
 });
 
 app.get("/", (c) => c.text("OK"));
+app.get("/healthz", (c) => c.text("ok"));
 
-serve(
-  {
-    fetch: app.fetch,
-    port: 3000,
-  },
-  (info) => {
-    console.log(`Server is running on http://localhost:${info.port}`);
-  }
-);
+const server = Bun.serve({
+  fetch: app.fetch,
+  port: ENV.PORT,
+});
+
+console.log(`Server is running on http://localhost:${server.port}`);
+
+const shutdown = () => {
+  server.stop(true);
+  process.exit(0);
+};
+
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

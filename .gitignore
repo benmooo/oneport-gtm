@@ -44,6 +44,9 @@ lerna-debug.log*
 .turbo
 .nx
 
+# Local Archify reports
+.archify
+
 # Better-T-Stack
 .alchemy
 .vercel

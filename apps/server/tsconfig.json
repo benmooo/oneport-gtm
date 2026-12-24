@@ -3,6 +3,7 @@
   "references": [{ "path": "../../packages/api" }],
   "compilerOptions": {
     "noEmit": true,
+    "types": ["bun"],
     "paths": {
       "@/*": ["./src/*"]
     },

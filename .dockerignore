@@ -1,0 +1,38 @@
+# Version control and local tooling
+.git
+.gitignore
+.dockerignore
+.archify
+.agents
+.claude
+.codex
+.vscode
+.idea
+.DS_Store
+*.log
+
+# Dependencies and build output
+node_modules
+**/node_modules
+**/dist
+**/build
+**/.turbo
+**/.output
+**/.evlog
+**/.vite
+**/coverage
+**/*.tsbuildinfo
+**/*.tgz
+
+# Local environment files (schemas are copied explicitly by the Dockerfiles)
+**/.env
+**/.env.local
+**/.env.*.local
+apps/*/src/env.ts
+packages/*/src/env.ts
+
+# Generated or local caches
+apps/web/src/paraglide
+apps/web/project.inlang/.lix
+apps/web/project.inlang/.meta.json
+apps/web/project.inlang/cache

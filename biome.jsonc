@@ -5,9 +5,13 @@
     "ultracite/biome/react",
     "ultracite/biome/tanstack"
   ],
+  "javascript": {
+    "globals": ["Bun"]
+  },
   "files": {
     "includes": [
       "!**/.agents",
+      "!**/.archify",
       "!**/.claude",
       "!**/.codex",
       "!**/routeTree.gen.ts",

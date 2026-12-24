@@ -14,7 +14,7 @@ description: 逐项说明 Oneport GTM 当前技术栈的职责、所在位置、
 apps/web  ── React 19 + TanStack Router + TanStack Query + Paraglide + Tailwind/shadcn
         │  oRPC 客户端（/rpc）或未来 REST/OpenAPI；Sentry SDK → GlitchTip
         ▼
-apps/server ── Hono 5 + @hono/node-server + evlog + Sentry SDK（GlitchTip）+ oRPC 服务端
+apps/server ── Bun + Hono 5 + evlog + Sentry SDK（GlitchTip）+ oRPC 服务端
         │  context 注入
         ▼
 packages/api ── oRPC procedures + Zod schemas
@@ -29,7 +29,8 @@ apps/fumadocs ── Fumadocs 文档站（独立静态应用）
 | 组件 | 版本基线 | 所在位置 | 核心职责 |
 | --- | --- | --- | --- |
 | pnpm | 12.30.1 | 根目录 | 包管理与 workspace 依赖协议 |
-| Node.js | 本机 v26.12.1（生产按 LTS 选择） | 运行时 | 执行 Hono 服务与工具链 |
+| Node.js | 本机 v26.12.1（构建工具链） | 开发与构建 | 运行 Vite、tsdown、Ultracite 等 pnpm 工具 |
+| Bun | 1.5.0 | `apps/server` 运行时 | 执行 Hono 服务与 `bun build --compile` 单文件构建 |
 | Turborepo | ^2.11.15 | `turbo.json` | monorepo 任务编排与缓存 |
 | TypeScript | ^7.1.2 | `tsconfig.json`、`packages/config` | 全仓严格类型检查（Go 原生编译器） |
 | React | ^19.3.1 | `apps/web`、`packages/ui` | 前端 UI 运行时 |
@@ -62,11 +63,17 @@ apps/fumadocs ── Fumadocs 文档站（独立静态应用）
 - **版本要求**：当前 BTS 生成的 workspace 需要 pnpm `>= 10.26.0`（catalog 与 `allowBuilds` 策略）。本机从 10.11.0 升级到 12.30.1。
 - **注意**：新增带生命周期脚本的依赖时，pnpm 12 会要求审批；只有明确需要的包才加入 `pnpm-workspace.yaml` 的 `allowBuilds`，不要批量放行。
 
-### Node.js
+### Node.js（工具链）
 
-- **职责**：运行 Hono 服务、构建脚本与工具链；当前没有使用 Bun 作为服务端运行时。
-- **为什么选**：Node 对数据库驱动、Amazon 相关 SDK、AI SDK、浏览器自动化与企业部署环境兼容性最好；Bun 仅在包管理侧作为可选项存在，不绑定运行时。
-- **约定**：生产环境应固定 Node LTS 版本；本机 v26.12.1 用于开发验证。
+- **职责**：运行 Vite、tsdown、Ultracite 等开发与构建工具；pnpm 继续负责依赖安装、workspace 与任务调度。
+- **为什么保留**：Vite、Fumadocs、lint 与构建生态以 Node 为主；服务端运行时切换为 Bun，不影响现有工具链稳定。
+- **约定**：构建镜像固定 Node LTS 版本；依赖安装统一使用 pnpm，不在仓库内混用 npm、yarn 或 bun install。
+
+### Bun（服务端运行时）
+
+- **职责**：直接运行 `apps/server` 的 Hono 服务；开发使用 `bun --watch src/index.ts`，生产使用 `bun dist/index.mjs` 或 `bun build --compile` 单文件产物。
+- **为什么选**：Bun 原生支持 TypeScript 与 Web `Request`/`Response`，启动和单文件分发更直接；Hono 通过 `Bun.serve({ fetch: app.fetch })` 原生运行，服务端错误追踪使用 `@sentry/bun`。
+- **约定**：pnpm 仍是唯一包管理器和任务入口；`bunfig.toml` 设置 `env = false`，避免 Bun 自动加载 `.env` 绕过 Varlock；开发与生产镜像需要固定 Bun 版本。
 
 ### Turborepo
 
@@ -156,7 +163,7 @@ apps/fumadocs ── Fumadocs 文档站（独立静态应用）
 ### Hono
 
 - **职责**：API 服务的 HTTP 框架：CORS、日志中间件、健康检查、RPC 与 OpenAPI 分发。
-- **为什么选**：轻量、Web 标准、类型友好；核心逻辑不依赖特定云厂商；在 Node 上通过 `@hono/node-server` 启动。
+- **为什么选**：轻量、Web 标准、类型友好；核心逻辑不依赖特定云厂商；服务端在 Bun 上通过 `Bun.serve` 启动，工具链继续运行在 pnpm + Node。
 - **位置**：`apps/server/src/index.ts`、`apps/server/src/context.ts`。
 - **现状**：`GET /` 返回健康文本；`/rpc` 交给 oRPC RPC Handler；`/api-reference` 交给 oRPC OpenAPI Handler。
 
@@ -287,12 +294,12 @@ pnpm --filter fumadocs lint     # 使用根 Ultracite 检查 docs 目录
 | 项目 | 值 |
 | --- | --- |
 | Web 开发端口 | `3001`（`apps/web/vite.config.ts`） |
-| API 开发端口 | `3000`（`apps/server/src/index.ts`） |
+| API 开发端口 | `3000`（`apps/server/src/index.ts`，由 `PORT` 覆盖） |
 | 文档站端口 | `4000`（`apps/fumadocs/package.json`） |
 | RPC 入口 | `${VITE_SERVER_URL}/rpc` |
 | OpenAPI 入口 | `${VITE_SERVER_URL}/api-reference` |
 | Web 环境变量 | `apps/web/.env`：`VITE_SERVER_URL`；可选 `VITE_SENTRY_DSN`、`VITE_SENTRY_RELEASE`、`VITE_SENTRY_TRACES_SAMPLE_RATE` |
-| Server 环境变量 | `apps/server/.env`：`CORS_ORIGIN`、`DATABASE_URL`；可选 `SENTRY_DSN`、`SENTRY_RELEASE`、`SENTRY_TRACES_SAMPLE_RATE` |
+| Server 环境变量 | `apps/server/.env`：`CORS_ORIGIN`、`DATABASE_URL`；可选 `PORT`（默认 `3000`）、`SENTRY_DSN`、`SENTRY_RELEASE`、`SENTRY_TRACES_SAMPLE_RATE` |
 | DB 环境变量 | `DATABASE_URL`（由 `packages/db` 与 Drizzle Kit 使用） |
 
 常用脚本：
@@ -314,6 +321,6 @@ pnpm --filter fumadocs lint     # 使用根 Ultracite 检查 docs 目录
 - Oneport Access Token 校验、SSO 回调、`/desktop/handoff` 嵌入路由与鉴权上下文；
 - GTM 业务页面、API 路由与数据库 schema；
 - AI 任务、定时任务、OP 浏览器所需的队列/worker 基础设施；
-- 部署文件（Dockerfile、compose、CI/CD、域名与 HTTPS 配置）；
+- Kubernetes 编排与 CI/CD 流水线（`apps/*/Dockerfile` 与 Nginx 配置已提供，ACK manifests、Yunxiao 流水线、域名与 HTTPS 配置待补）；
 - 生产可观测性配置：GlitchTip DSN、Source Map 上传流水线、evlog 生产 drain、告警与 OTLP 等；
 - 测试框架与 E2E 用例（需要时单独引入 Vitest / Playwright）。

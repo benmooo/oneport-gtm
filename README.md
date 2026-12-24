@@ -10,7 +10,8 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **Shared UI package** - shadcn/ui primitives live in `packages/ui`
 - **Hono** - Lightweight, performant server framework
 - **oRPC** - End-to-end type-safe APIs with OpenAPI integration
-- **Node.js** - Runtime environment
+- **Bun** - Server runtime and single-binary compilation
+- **pnpm** - Package manager and workspace tooling
 - **Drizzle** - TypeScript-first ORM
 - **PostgreSQL** - Database engine
 - **Turborepo** - Optimized monorepo build system
@@ -77,9 +78,29 @@ Each app owns its environment schema in `.env.schema`. Varlock generates `src/en
 
 Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
 
-Bun's automatic env loading is disabled in `bunfig.toml`. The framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
+Bun's automatic env loading is disabled in `bunfig.toml`. The framework integration or server bootstrap loads Varlock. Bun deployments must include Varlock and its dependencies alongside the app schema.
 
 Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
+
+## Container Builds
+
+Dockerfiles target Aliyun ACK and use the repository root as the build context:
+
+```bash
+docker build -f apps/server/Dockerfile -t oneport-gtm/server .
+docker build -f apps/fumadocs/Dockerfile -t oneport-gtm/fumadocs .
+docker build -f apps/web/Dockerfile \
+  --build-arg VITE_SERVER_URL=https://api.example.com \
+  --build-arg VITE_SENTRY_DSN= \
+  --build-arg VITE_SENTRY_RELEASE= \
+  -t oneport-gtm/web .
+```
+
+- `apps/server/Dockerfile`: Bun runtime image, production dependencies installed via pnpm deploy, listens on `PORT` (default `3000`), health check `/healthz`.
+- `apps/web/Dockerfile`: static Vite build served by Nginx on `8080`; Vite public variables are baked at build time.
+- `apps/fumadocs/Dockerfile`: prerendered Fumadocs output served by Nginx on `8080`.
+
+Runtime secrets belong in Kubernetes Secrets/ConfigMaps; `.env` files are excluded from image builds. Both Nginx images expose `/healthz` for ACK probes and intentionally leave CSP `frame-ancestors` unset until the Electron origin whitelist is defined.
 
 ## Documentation
 
